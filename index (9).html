@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TAP FOR NOSTALGIA // 90s Interactive Vault</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter (Modern Geometric), Space Grotesk (Display), JetBrains Mono (Retro Monospace) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b0c15',
+            slate90: '#131526',
+            teal90: '#00f5d4',
+            magenta90: '#ff2a85',
+            yellow90: '#fee440',
+            purple90: '#9b5de5',
+            blue90: '#00bbf9',
+          },
+          animation: {
+            'float-slow': 'floatSlow 8s ease-in-out infinite',
+            'float-reverse': 'floatReverse 10s ease-in-out infinite',
+            'spin-slow': 'spin 24s linear infinite',
+          },
+          keyframes: {
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(-16px) rotate(6deg)' },
+            },
+            floatReverse: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(14px) rotate(-6deg)' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base Dark Obsidian Theme & Subtle 90s Memphis Grid */
+    body {
+      background-color: #0b0c15;
+      color: #f8fafc;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(155, 93, 229, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 85% 30%, rgba(0, 245, 212, 0.13) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(255, 42, 133, 0.14) 0%, transparent 50%),
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    /* Subtle CRT Scanline Overlay */
+    .crt-scanlines {
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.28) 50%
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    /* Tactile 90s Arcade / Hardware Button Styling */
+    .nostalgia-btn {
+      position: relative;
+      background: linear-gradient(135deg, #00f5d4 0%, #00bbf9 48%, #9b5de5 100%);
+      box-shadow:
+        0 10px 0 #ff2a85,
+        0 18px 35px rgba(255, 42, 133, 0.4),
+        inset 0 2px 1px rgba(255, 255, 255, 0.7);
+      transition: transform 0.09s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.09s ease, filter 0.15s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation; /* no double-tap-to-zoom delay swallowing fast taps */
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nostalgia-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow:
+        0 12px 0 #ff2a85,
+        0 24px 45px rgba(0, 245, 212, 0.45),
+        inset 0 2px 1px rgba(255, 255, 255, 0.85);
+    }
+
+    .nostalgia-btn:active,
+    .nostalgia-btn.is-pressed {
+      transform: translateY(8px) scale(0.985);
+      box-shadow:
+        0 2px 0 #ff2a85,
+        0 6px 16px rgba(255, 42, 133, 0.5),
+        inset 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Counter Bump Animation */
+    @keyframes counterPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.16); color: #fee440; text-shadow: 0 0 24px rgba(254, 228, 64, 0.75); }
+      100% { transform: scale(1); }
+    }
+    .counter-pop {
+      animation: counterPop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Floating Nostalgia Particle Toast */
+    @keyframes floatUpFade {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 0px) scale(0.75) rotate(var(--rot-start, -4deg));
+      }
+      18% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--drift-x, 0px) * 0.25), -26px) scale(1.05) rotate(var(--rot-mid, 2deg));
+      }
+      80% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--drift-x, 0px)), -125px) scale(0.95) rotate(var(--rot-end, 5deg));
+      }
+    }
+
+    .nostalgia-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      animation: floatUpFade 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+
+    /* Retro TV */
+    .tv-body {
+      background: linear-gradient(145deg, #1b1e36 0%, #131526 55%, #0e1020 100%);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.65),
+        0 0 0 2px rgba(155, 93, 229, 0.55),
+        0 0 40px rgba(255, 42, 133, 0.25),
+        inset 0 2px 0 rgba(255, 255, 255, 0.12);
+    }
+    .tv-screen {
+      box-shadow:
+        inset 0 0 40px rgba(0, 0, 0, 0.9),
+        0 0 0 4px #05060c,
+        0 0 0 6px rgba(0, 245, 212, 0.35);
+    }
+    .tv-glare {
+      background:
+        radial-gradient(120% 90% at 20% 10%, rgba(255, 255, 255, 0.1), transparent 55%),
+        repeating-linear-gradient(rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.16) 2px 3px);
+    }
+    .tv-static {
+      image-rendering: pixelated;
+      filter: contrast(1.25) brightness(0.95);
+      transition: opacity 0.3s ease;
+    }
+    .tv-static-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #tvScreen iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    @keyframes tvPowerOn {
+      0%   { transform: scale(0.4, 0.02); opacity: 0; filter: brightness(4); }
+      55%  { transform: scale(1, 0.02); opacity: 1; filter: brightness(3); }
+      100% { transform: scale(1, 1); opacity: 1; filter: brightness(1); }
+    }
+    .tv-power-on {
+      animation: tvPowerOn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Store: buy buttons + purchase flash */
+    .store-buy:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+    @keyframes storeFlash {
+      0%   { box-shadow: 0 0 0 0 rgba(0, 245, 212, 0.9); border-color: #00f5d4; }
+      100% { box-shadow: 0 0 0 14px rgba(0, 245, 212, 0); }
+    }
+    .store-flash {
+      animation: storeFlash 0.8s ease-out;
+    }
+
+    /* Rank-up slot takes no space when empty */
+    #rankUpContainer:empty { display: none; }
+
+    /* Milestone Counter (100 / 500 / 1,000 / 5,000 / 10,000) */
+    @keyframes counterMilestone {
+      0%   { transform: scale(1) rotate(0deg); }
+      22%  { transform: scale(1.5) rotate(-4deg); }
+      45%  { transform: scale(1.18) rotate(3deg); }
+      70%  { transform: scale(1.3) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes milestoneShimmer {
+      0%   { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .counter-milestone {
+      background-image: linear-gradient(90deg, #00f5d4, #fee440, #ff2a85, #9b5de5, #00f5d4);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 16px rgba(254, 228, 64, 0.65));
+      animation:
+        counterMilestone 1s cubic-bezier(0.22, 1, 0.36, 1),
+        milestoneShimmer 1.1s linear infinite;
+    }
+
+    /* Rank Up Banner Pulse */
+    @keyframes rankBanner {
+      0% { opacity: 0; transform: translateY(8px) scale(0.95); }
+      15% { opacity: 1; transform: translateY(0) scale(1); }
+      85% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    }
+    .rank-up-toast {
+      animation: rankBanner 2.6s ease forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0c15;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262942;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00f5d4;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-magenta90 selection:text-white relative">
+  <!-- Subtle CRT Scanline Layer (background only, sits under all content) -->
+  <div class="crt-scanlines fixed inset-0 z-0"></div>
+
+  <!-- Decorative 90s Memphis Floating Geometric Shapes (SVG, Zero External Deps) -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0 opacity-45" aria-hidden="true">
+    <!-- Top Left Memphis Triangle & Squiggle -->
+    <svg class="absolute top-12 left-6 sm:left-16 w-40 h-40 text-teal90 animate-float-slow" viewBox="0 0 100 100" fill="none">
+      <polygon points="50,12 90,82 10,82" stroke="currentColor" stroke-width="5" stroke-linejoin="round" />
+      <polygon points="58,22 95,88 22,88" stroke="#ff2a85" stroke-width="3" stroke-dasharray="6 6" />
+    </svg>
+
+    <!-- Top Right Zigzag & Circle -->
+    <svg class="absolute top-20 right-6 sm:right-20 w-48 h-48 text-yellow90 animate-float-reverse" viewBox="0 0 120 120" fill="none">
+      <circle cx="75" cy="42" r="22" stroke="#9b5de5" stroke-width="5" />
+      <polyline points="10,85 28,67 46,85 64,67 82,85 100,67" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+
+    <!-- Bottom Left Memphis Crosses & Dots -->
+    <svg class="absolute bottom-24 left-8 sm:left-24 w-48 h-48 text-magenta90 animate-float-reverse" viewBox="0 0 100 100" fill="none">
+      <path d="M20 20 L40 40 M40 20 L20 40" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+      <circle cx="70" cy="30" r="4" fill="#00f5d4" />
+      <circle cx="85" cy="30" r="4" fill="#00f5d4" />
+      <circle cx="70" cy="45" r="4" fill="#00f5d4" />
+      <circle cx="85" cy="45" r="4" fill="#00f5d4" />
+      <rect x="25" y="62" width="34" height="16" rx="8" stroke="#fee440" stroke-width="4" transform="rotate(-18 25 62)" />
+    </svg>
+
+    <!-- Bottom Right Rotating Geometric Ring -->
+    <svg class="hidden sm:block absolute bottom-16 right-16 w-28 h-28 text-blue90 animate-spin-slow opacity-60" viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="38" stroke="currentColor" stroke-width="4" stroke-dasharray="14 10" />
+      <rect x="36" y="36" width="28" height="28" stroke="#ff2a85" stroke-width="4" />
+    </svg>
+  </div>
+
+  <!-- Main Single-Column Experience -->
+  <main class="relative z-10 w-full max-w-2xl mx-auto px-4 py-8 sm:py-12 flex flex-col items-center text-center">
+    <!-- Main Hero Heading -->
+    <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
+      Instant <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal90 via-yellow90 to-magenta90">90s Nostalgia</span>
+    </h1>
+    <p class="text-white text-sm sm:text-base max-w-md mb-9 sm:mb-11">
+      Hit the button to unlock a random 90s core memory, rack up your nostalgia score, and climb the global retro leaderboard.
+    </p>
+
+    <!-- 1. CENTERPIECE TACTILE BUTTON -->
+    <div class="relative w-full max-w-sm sm:max-w-md mb-10 sm:mb-12 flex flex-col items-center">
+      <!-- Ambient Glow Behind Button -->
+      <div class="absolute -inset-2 rounded-3xl bg-gradient-to-r from-teal90 via-purple90 to-magenta90 opacity-30 blur-xl pointer-events-none"></div>
+
+      <button
+        id="nostalgiaBtn"
+        type="button"
+        class="nostalgia-btn w-full py-6 sm:py-7 px-6 sm:px-8 rounded-2xl border-2 border-white/80 cursor-pointer group focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow90"
+      >
+        <span class="flex flex-col items-center justify-center gap-1.5">
+          <span class="font-display text-2xl sm:text-3xl font-extrabold tracking-wider text-obsidian uppercase drop-shadow-sm flex items-center gap-2.5">
+            <span>TAP FOR NOSTALGIA</span>
+          </span>
+          <span class="font-mono text-[11px] sm:text-xs font-bold tracking-widest uppercase text-obsidian/80 bg-white/35 px-2.5 py-0.5 rounded-full">
+            [ CLICK OR PRESS SPACE ]
+          </span>
+        </span>
+      </button>
+
+      <!-- Live Last Unlocked Memory Pill -->
+      <div class="mt-6 min-h-[34px] flex items-center justify-center">
+        <div
+          id="latestMemoryBadge"
+          class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate90/90 border border-teal90/30 text-xs sm:text-sm font-mono text-teal90 shadow-md transition-all"
+        >
+          <span class="text-yellow90">✦</span>
+          <span id="latestMemoryText">Ready to boot up... tap above!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. LIVE NOSTALGIA COUNTER & INLINE HANDLE CARD -->
+    <section
+      aria-label="Your Nostalgia Counter"
+      class="w-full mb-8 sm:mb-10 rounded-3xl bg-slate90 border border-white/15 px-6 pt-6 pb-4 sm:px-8 sm:pt-8 sm:pb-5 shadow-[0_20px_50px_rgba(0,0,0,0.5)] relative overflow-hidden"
+    >
+      <!-- Memphis Accent Corner Bar -->
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-teal90 via-yellow90 to-magenta90"></div>
+
+      <div class="flex flex-col items-center">
+        <span class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-slate-400 mb-2">
+          Total Nostalgias Unlocked
+        </span>
+
+        <!-- Big Rolling/Pulsing Counter -->
+        <div
+          id="counterDisplay"
+          class="font-display text-6xl sm:text-7xl font-extrabold tracking-tight text-white tabular-nums my-1 select-none"
+        >
+          0
+        </div>
+
+        <!-- Rank Status Row -->
+        <div class="mt-4 pt-4 border-t border-white/10 w-full flex items-center justify-center gap-3">
+          <!-- Current Live Rank Pill -->
+          <div class="flex items-center gap-2 font-mono text-xs sm:text-sm">
+            <span class="text-slate-400">Current Rank:</span>
+            <span
+              id="userRankBadge"
+              class="px-2.5 py-1 rounded-lg bg-purple90/25 border border-purple90/50 text-teal90 font-extrabold"
+            >
+              #7
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Rank-Up Notification Slot -->
+      <div id="rankUpContainer" class="mt-3 flex justify-center"></div>
+    </section>
+
+    <!-- 2b. NOSTALGIA STORE -->
+    <section
+      id="storeSection"
+      aria-label="Nostalgia Store"
+      class="w-full mb-8 sm:mb-10 rounded-3xl bg-slate90 border border-white/15 p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.5)] text-left relative overflow-hidden"
+    >
+      <!-- Memphis Accent Bar -->
+      <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-magenta90 via-purple90 to-teal90"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-magenta90/15 border border-magenta90/40 text-base">
+            🛒
+          </span>
+          <div>
+            <h2 class="font-display text-lg sm:text-xl font-extrabold text-white tracking-tight">
+              Nostalgia Store
+            </h2>
+            <p class="font-mono text-[11px] text-slate-400">
+              TAP TO EARN NOSTALGIAS // SPEND THEM HERE
+            </p>
+          </div>
+        </div>
+
+        <!-- Currency Balance -->
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-yellow90/10 border border-yellow90/40 font-mono text-sm font-extrabold text-yellow90">
+          <span>✦</span>
+          <span id="nostalgiaBalance" class="tabular-nums">0</span>
+          <span class="text-[10px] font-bold tracking-wider uppercase text-yellow90/80">nostalgias</span>
+        </div>
+      </div>
+
+      <p id="storeStats" class="font-mono text-[11px] text-slate-400 mb-4"></p>
+
+      <div id="storeTabs" class="grid grid-cols-3 gap-2 mb-4" role="tablist" aria-label="Store categories"></div>
+
+      <div id="storeBody"></div>
+    </section>
+
+    <!-- 3. "MOST NOSTALGIAS" REAL-TIME LEADERBOARD -->
+    <section
+      aria-label="Most Nostalgias Leaderboard"
+      class="w-full rounded-3xl bg-slate90 border border-white/15 p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.5)] text-left"
+    >
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-yellow90/15 border border-yellow90/40 text-yellow90 text-base">
+            🏆
+          </span>
+          <div>
+            <h2 class="font-display text-lg sm:text-xl font-extrabold text-white tracking-tight">
+              Most Nostalgias
+            </h2>
+            <p class="font-mono text-[11px] text-slate-400">
+              LIVE GLOBAL HIGH SCORES // BEAT THE 90s LEGENDS
+            </p>
+          </div>
+        </div>
+
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal90/10 border border-teal90/30 font-mono text-[11px] font-bold text-teal90">
+          <span class="w-1.5 h-1.5 rounded-full bg-teal90 animate-ping"></span>
+          LIVE
+        </span>
+      </div>
+
+      <!-- Name Entry: add your name to the leaderboard -->
+      <div class="mb-5 pb-5 border-b border-white/10">
+        <label for="handleInput" class="block font-mono text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-200 mb-2">
+          Add your name to the leaderboard
+        </label>
+        <div class="flex items-center gap-2 bg-obsidian/70 border border-white/15 focus-within:border-teal90 rounded-xl px-3 py-2 transition-colors">
+          <span class="font-mono text-xs text-magenta90 font-bold">NAME:</span>
+          <input
+            id="handleInput"
+            type="text"
+            maxlength="18"
+            spellcheck="false"
+            autocomplete="off"
+            class="flex-1 min-w-0 bg-transparent font-mono text-sm font-bold text-white focus:outline-none"
+            title="Click to type your name"
+          />
+          <button
+            id="randomizeHandleBtn"
+            type="button"
+            title="Generate random 90s name"
+            class="text-slate-400 hover:text-yellow90 transition-colors p-1 rounded-md"
+            aria-label="Randomize name"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Leaderboard List -->
+      <div id="leaderboardList" class="space-y-2.5" role="list">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Retro Footer -->
+  <footer class="relative z-10 w-full max-w-2xl mx-auto px-4 py-6 text-center font-mono text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <span>BEST VIEWED AT 800×600 // NO PLUGINS REQUIRED</span>
+    <button
+      id="resetProgressBtn"
+      type="button"
+      class="text-slate-500 hover:text-magenta90 underline decoration-dotted underline-offset-4 transition-colors"
+    >
+      Reset My Progress
+    </button>
+  </footer>
+
+  <!-- Nostalgia TV Window -->
+  <div
+    id="tvModal"
+    class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center bg-obsidian/85 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tvTitle"
+  >
+    <div class="relative w-full max-w-2xl my-auto pt-12">
+      <!-- Rabbit-ear antennas -->
+      <svg class="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-14 text-slate-400 pointer-events-none" viewBox="0 0 160 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+        <line x1="80" y1="56" x2="34" y2="6"></line>
+        <line x1="80" y1="56" x2="126" y2="6"></line>
+        <circle cx="34" cy="6" r="4" fill="#ff2a85" stroke="none"></circle>
+        <circle cx="126" cy="6" r="4" fill="#00f5d4" stroke="none"></circle>
+      </svg>
+
+      <div class="tv-body relative rounded-[2rem] p-3 sm:p-5">
+        <!-- Top bar -->
+        <div class="flex items-center justify-between mb-3 px-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-magenta90 animate-pulse shadow-[0_0_10px_#ff2a85]"></span>
+            <h3 id="tvTitle" class="font-display text-sm sm:text-base font-extrabold tracking-widest text-white">NOSTALGIA TV</h3>
+          </div>
+          <button
+            id="tvCloseBtn"
+            type="button"
+            class="px-2.5 py-1 rounded-lg border border-magenta90/60 text-magenta90 hover:bg-magenta90 hover:text-white font-mono text-[11px] font-bold transition-colors"
+          >
+            ⏻ POWER OFF
+          </button>
+        </div>
+
+        <!-- Screen -->
+        <div id="tvScreen" class="tv-screen relative aspect-video overflow-hidden rounded-2xl bg-black">
+          <div class="absolute inset-0"><div id="tvPlayerHost"></div></div>
+          <canvas id="tvStatic" class="tv-static absolute inset-0 w-full h-full z-10"></canvas>
+          <div id="tvOsd" class="absolute top-3 left-4 z-20 font-mono text-lg sm:text-2xl font-bold tracking-widest text-teal90" style="text-shadow: 0 0 8px rgba(0, 245, 212, 0.8);">CH --</div>
+          <div id="tvMessage" class="hidden absolute inset-0 z-20 items-center justify-center p-4"></div>
+          <div class="tv-glare absolute inset-0 z-30 pointer-events-none"></div>
+        </div>
+
+        <!-- Channel controls -->
+        <div class="mt-3 flex items-center gap-2 sm:gap-3">
+          <button id="tvPrevBtn" type="button" class="shrink-0 px-3 py-2 rounded-full bg-slate90 border-2 border-purple90/70 hover:border-teal90 font-mono text-[11px] font-extrabold text-white transition-colors active:scale-95">◀ CH</button>
+          <div id="tvNow" class="flex-1 min-w-0 text-center truncate font-mono text-[11px] sm:text-xs text-teal90 bg-obsidian/70 border border-white/10 rounded-lg px-3 py-2">NO SIGNAL</div>
+          <button id="tvNextBtn" type="button" class="shrink-0 px-3 py-2 rounded-full bg-slate90 border-2 border-purple90/70 hover:border-teal90 font-mono text-[11px] font-extrabold text-white transition-colors active:scale-95">CH ▶</button>
+          <div class="hidden sm:flex items-end gap-1 pl-1" aria-hidden="true">
+            <span class="w-1 h-8 rounded bg-white/15"></span><span class="w-1 h-8 rounded bg-white/15"></span><span class="w-1 h-8 rounded bg-white/15"></span><span class="w-1 h-8 rounded bg-white/15"></span><span class="w-1 h-8 rounded bg-white/15"></span>
+          </div>
+        </div>
+
+        <!-- Channel guide -->
+        <div class="mt-4">
+          <div class="font-mono text-[11px] font-bold tracking-[0.2em] text-slate-400 mb-2">CHANNEL GUIDE</div>
+          <div id="tvChannels" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+          <p id="tvLockedHint" class="font-mono text-[11px] text-slate-500 mt-2"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Non-Blocking Reset Confirmation Modal (No native confirm/alert!) -->
+  <div
+    id="resetModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-obsidian/80 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="resetModalTitle"
+  >
+    <div class="w-full max-w-sm rounded-2xl bg-slate90 border-2 border-magenta90/70 p-6 shadow-2xl text-center">
+      <h3 id="resetModalTitle" class="font-display text-xl font-extrabold text-white mb-2">
+        Rewind Everything to 0?
+      </h3>
+      <p class="text-sm text-slate-300 mb-6">
+        This will clear your saved taps, Nostalgia balance, store unlocks, and leaderboard rank back to zero.
+      </p>
+      <div class="flex items-center justify-center gap-3">
+        <button
+          id="cancelResetBtn"
+          type="button"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 font-mono text-xs font-bold text-white transition-colors"
+        >
+          CANCEL
+        </button>
+        <button
+          id="confirmResetBtn"
+          type="button"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-magenta90 hover:brightness-110 font-mono text-xs font-bold text-white transition-all"
+        >
+          YES, REWIND
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * TAP FOR NOSTALGIA - 90s Interactive Vault
+     * Self-contained logic: Web Audio API 90s synthesizer, particle bursts,
+     * localStorage persistence, editable handle, Nostalgias store, and real-time leaderboard.
+     */
+    (function () {
+      'use strict';
+
+      // --- 1. Curated 90s Nostalgia Prompts & Micro-Toasts ---
+      const NOSTALGIA_MEMORIES = [
+        { emoji: '🎮', text: 'Blowing on N64 cartridges' },
+        { emoji: '💬', text: 'Crafting cryptic AIM away messages' },
+        { emoji: '🥣', text: 'Saturday morning cartoons & sugary cereal' },
+        { emoji: '🥚', text: 'Tamagotchi midnight hunger beep' },
+        { emoji: '📼', text: 'Blockbuster Friday night rental rush' },
+        { emoji: '🪟', text: 'Windows 95 startup chime' },
+        { emoji: '🧡', text: '90s Nicktoons orange VHS tapes' },
+        { emoji: '💾', text: 'Y2K bug midnight panic' },
+        { emoji: '💿', text: 'Burning a 700MB mix CD on Nero' },
+        { emoji: '📞', text: '56k dial-up modem handshake screech' },
+        { emoji: '🥤', text: 'Ice-cold Surge & Dunkaroos' },
+        { emoji: '🎧', text: 'Anti-skip Discman in a cargo pocket' },
+        { emoji: '🖊️', text: 'Multi-color gel pens & Lisa Frank folders' },
+        { emoji: '👾', text: 'Game Boy Worm Light under the blanket' },
+        { emoji: '📺', text: 'Sprinting back before commercials end' },
+        { emoji: '🌐', text: 'Under Construction GIFs on GeoCities' },
+        { emoji: '🕹️', text: 'GoldenEye 007 — No Oddjob!' },
+        { emoji: '🛼', text: 'Glow-in-the-dark roller rink carpet' },
+        { emoji: '📟', text: 'Sending "143" on a translucent pager' },
+        { emoji: '🃏', text: 'Holographic Charizard in a penny sleeve' },
+        { emoji: '🧃', text: 'Poking the straw into a Capri Sun' },
+        { emoji: '✨', text: '3D Maze Windows screensaver' }
+      ];
+
+      // --- 2. Pre-populated 90s Rivals for the Leaderboard ---
+      const RIVAL_PLAYERS = [
+        { id: 'rival-1', handle: 'DialUpKing99', score: 250, badge: '56K MODEM' },
+        { id: 'rival-2', handle: 'TamagotchiMom', score: 145, badge: '90s ICON' },
+        { id: 'rival-3', handle: 'VHS_Rewinder', score: 88, badge: 'BE KIND' },
+        { id: 'rival-4', handle: 'GeocitiesWizard', score: 42, badge: 'HTML 3.2' },
+        { id: 'rival-5', handle: 'WalkmanWalker', score: 19, badge: 'BASS BOOST' },
+        { id: 'rival-6', handle: 'SurgeSodaFan', score: 7, badge: 'EXTREME' }
+      ];
+
+      // --- 2b. Milestone Taps (special celebration) ---
+      const MILESTONES = {
+        100:   { title: 'CENTURY CLUB',     confetti: 32, rings: 1 },
+        500:   { title: 'HALF-K HERO',      confetti: 44, rings: 2 },
+        1000:  { title: '1K LEGEND',        confetti: 58, rings: 2 },
+        5000:  { title: '5K ICON',          confetti: 76, rings: 3 },
+        10000: { title: '10K HALL OF FAME', confetti: 100, rings: 3 }
+      };
+      const CONFETTI_COLORS = ['#00f5d4', '#ff2a85', '#fee440', '#9b5de5', '#00bbf9'];
+
+      // --- 2c. Store Catalog ---
+      // Upgrade cost for the next level = baseCost * growth ^ currentLevel
+      const STORE_UPGRADES = [
+        { id: 'tapPower', icon: '⚡', name: 'Turbo Thumbs', desc: 'Earn more nostalgias with every tap.',
+          max: 10, baseCost: 25, growth: 1.7,
+          effect: (lv) => `${1 + lv} per tap` },
+        { id: 'luckyTap', icon: '🧸', name: 'Lucky Troll Doll', desc: 'Taps can randomly pay out 5x nostalgias.',
+          max: 5, baseCost: 60, growth: 1.9,
+          effect: (lv) => `${lv * 5}% chance of 5x` },
+        { id: 'autoCollector', icon: '📞', name: 'Dial-Up Collector', desc: 'Earns nostalgias automatically every second.',
+          max: 8, baseCost: 100, growth: 1.8,
+          effect: (lv) => `${lv} nostalgias / sec` }
+      ];
+
+      const STICKERS = [
+        { id: 'stk-vhs',      icon: '📼', name: 'Be Kind, Rewind', cost: 20 },
+        { id: 'stk-tama',     icon: '🥚', name: 'Tamagotchi',      cost: 35 },
+        { id: 'stk-floppy',   icon: '💾', name: 'Floppy Disk',     cost: 50 },
+        { id: 'stk-skates',   icon: '🛼', name: 'Roller Skates',   cost: 75 },
+        { id: 'stk-rainbow',  icon: '🌈', name: 'Rainbow Folder',  cost: 100 },
+        { id: 'stk-joystick', icon: '🕹️', name: 'Arcade Stick',    cost: 150 },
+        { id: 'stk-pager',    icon: '📟', name: 'Pager',           cost: 200 },
+        { id: 'stk-holo',     icon: '🃏', name: 'Holo Card',       cost: 300 }
+      ];
+
+      // Unlocked videos open a YouTube search for the official video in a new tab
+      const MUSIC_VIDEOS = [
+        { id: 'vid-bsb', ytId: '4fndeDfaWCg',     title: 'I Want It That Way',      artist: 'Backstreet Boys', year: 1999, cost: 150,  query: 'Backstreet Boys I Want It That Way official music video' },
+        { id: 'vid-spice', ytId: 'gJLIiF15wjQ',   title: 'Wannabe',                 artist: 'Spice Girls',     year: 1996, cost: 300,  query: 'Spice Girls Wannabe official music video' },
+        { id: 'vid-nirvana', ytId: 'hTWKbfoikeg', title: 'Smells Like Teen Spirit', artist: 'Nirvana',         year: 1991, cost: 500,  query: 'Nirvana Smells Like Teen Spirit official music video' },
+        { id: 'vid-tlc', ytId: '8WEtxJ4-sh4',     title: 'Waterfalls',              artist: 'TLC',             year: 1995, cost: 800,  query: 'TLC Waterfalls official music video' },
+        { id: 'vid-britney', ytId: 'C-u5WLJ9Yk4', title: '...Baby One More Time',   artist: 'Britney Spears',  year: 1998, cost: 1200, query: 'Britney Spears Baby One More Time official music video' }
+      ];
+
+      // Lookup tables used for pricing and for validating saved data
+      const ITEM_BY_ID = new Map();
+      const ITEM_MAX = {};
+      STORE_UPGRADES.forEach((u) => { ITEM_BY_ID.set(u.id, { ...u, kind: 'upgrade' }); ITEM_MAX[u.id] = u.max; });
+      STICKERS.forEach((i) => { ITEM_BY_ID.set(i.id, { ...i, kind: 'sticker' }); ITEM_MAX[i.id] = 1; });
+      MUSIC_VIDEOS.forEach((i) => { ITEM_BY_ID.set(i.id, { ...i, kind: 'video' }); ITEM_MAX[i.id] = 1; });
+
+      const HANDLE_PREFIXES = [
+        'Cyber', 'Neon', 'Retro', 'Pixel', 'Turbo', 'Radical', 'Hyper', 'Glitch', 'Laser', 'VHS'
+      ];
+      const HANDLE_SUFFIXES = [
+        'Surfer96', 'Kid98', 'Wizard95', 'Racer99', 'Skater94', 'Byte97', 'Vibe93', 'Quest90', 'Star96', 'Wave99'
+      ];
+
+      // --- 3. LocalStorage State Management (Defensive JSON Parsing) ---
+      const STORAGE_KEY = 'tap_for_nostalgia_v1';
+
+      function generateRandomHandle() {
+        const pre = HANDLE_PREFIXES[Math.floor(Math.random() * HANDLE_PREFIXES.length)];
+        const suf = HANDLE_SUFFIXES[Math.floor(Math.random() * HANDLE_SUFFIXES.length)];
+        return `${pre}${suf}`;
+      }
+
+      function loadState() {
+        const defaultState = {
+          taps: 0,
+          nostalgia: 0,
+          owned: {},
+          handle: generateRandomHandle()
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState;
+          const parsed = JSON.parse(raw);
+          if (typeof parsed !== 'object' || parsed === null) return defaultState;
+
+          const taps = Number.isFinite(parsed.taps) && parsed.taps >= 0 ? Math.floor(parsed.taps) : 0;
+
+          // Older saves have no balance yet: start them with one nostalgia per past tap
+          const nostalgia = Number.isFinite(parsed.nostalgia) && parsed.nostalgia >= 0
+            ? Math.floor(parsed.nostalgia)
+            : taps;
+
+          // Only keep purchases that exist in the catalog, capped at their max level
+          const owned = {};
+          if (parsed.owned && typeof parsed.owned === 'object') {
+            Object.keys(ITEM_MAX).forEach((id) => {
+              const lv = Math.floor(Number(parsed.owned[id]));
+              if (Number.isFinite(lv) && lv > 0) owned[id] = Math.min(lv, ITEM_MAX[id]);
+            });
+          }
+
+          return {
+            taps,
+            nostalgia,
+            owned,
+            handle: typeof parsed.handle === 'string' && parsed.handle.trim().length > 0
+              ? parsed.handle.trim().slice(0, 18)
+              : defaultState.handle
+          };
+        } catch (err) {
+          console.warn('Storage unavailable or corrupted, using session state:', err);
+          return defaultState;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Fail silently if storage quota exceeded or private browsing blocks it
+        }
+      }
+
+      let state = loadState();
+      saveState(); // Persist the generated handle so it stays stable across refreshes
+      let previousRank = null;
+      let milestoneTimer = null;
+      let lastMemoryIndex = -1;
+      let soundStep = 0; // counts presses (not points) so the tap sound rhythm never skips
+
+      // --- 4. Web Audio API 90s Retro Synthesizer ---
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      // --- Tap Songs: 4 songs. One note per press, whatever the tap is worth.
+      // Each song is 48 notes (6 bars of 8) + 1 closing note = 49 notes, followed by a
+      // 3-hit drum fill (one hit per tap) that leads into the next song. After song 4 it
+      // starts over at song 1. One full play = 52 presses, all four songs = 208 presses.
+      const TAP_SONG_REPEATS = 1;
+      const MELODY_NOTES = 49; // 48 notes + 1 closing note
+      const FILL_TAPS = 3;     // drum hits between songs
+      const SONG_TAPS = MELODY_NOTES + FILL_TAPS;
+      const NOTE_SEMITONES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+      // "C#5" -> frequency in Hz
+      function noteFreq(name) {
+        const m = /^([A-G])(#|b)?(\d)$/.exec(name);
+        if (!m) return 440;
+        const accidental = m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0;
+        const midi = 12 * (Number(m[3]) + 1) + NOTE_SEMITONES[m[1]] + accidental;
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      const TAP_SONGS = [
+        {
+          // Song 1: Game Boy-style pulse lead, bright C major (C - G - Am - F - C - G, then C)
+          name: 'GAME BOY SUNRISE',
+          bars: [
+            'C5 E5 G5 C6 G5 E5 G5 E5',
+            'D5 G5 B5 D6 B5 G5 B5 G5',
+            'C5 E5 A5 C6 A5 E5 A5 E5',
+            'C5 F5 A5 C6 A5 F5 A5 F5',
+            'E5 G5 C6 E6 C6 G5 C6 G5',
+            'D5 G5 B5 G5 D6 B5 G5 B5'
+          ],
+          ending: 'C6',
+          bass: 'C3 G3 A3 F3 C3 G3 C3', // 6 bars + closing note
+          timbre: 'pulse25',
+          decay: 0.2,
+          drums: { kick: [0, 4], snare: [], hat: [2, 6] },
+          drumLevel: 0.8
+        },
+        {
+          // Song 2: Eurodance supersaw, octave-jumping pulses, four-on-the-floor kick (Am - Am - F - G - Am - E, then A)
+          name: 'EURODANCE CHASE',
+          bars: [
+            'A4 A5 A4 A5 C5 C6 E5 E6',
+            'A4 A5 A4 A5 E5 E6 C5 C6',
+            'F4 F5 F4 F5 A4 A5 C5 C6',
+            'G4 G5 G4 G5 B4 B5 D5 D6',
+            'A4 A5 C5 C6 E5 E6 C5 A5',
+            'E4 E5 G#4 G#5 B4 B5 G#4 E5'
+          ],
+          ending: 'A5',
+          bass: 'A3 A3 F3 G3 A3 E3 A3',
+          timbre: 'supersaw',
+          decay: 0.17,
+          drums: { kick: [0, 2, 4, 6], snare: [2, 6], hat: [1, 3, 5, 7] },
+          drumLevel: 0.85
+        },
+        {
+          // Song 3: FM electric-piano slow jam in D minor (Dm - Bb - F - C - Dm - A, then D)
+          name: 'SLOW JAM DIAL-UP',
+          bars: [
+            'D5 E5 F5 A5 G5 F5 E5 D5',
+            'Bb4 C5 D5 F5 E5 D5 C5 Bb4',
+            'F5 G5 A5 C6 Bb5 A5 G5 F5',
+            'E5 F5 G5 C6 B5 G5 F5 E5',
+            'A5 G5 F5 D5 F5 A5 D6 A5',
+            'A4 C#5 E5 G5 E5 C#5 A4 E5'
+          ],
+          ending: 'D5',
+          bass: 'D3 Bb3 F3 C3 D3 A3 D3',
+          timbre: 'epiano',
+          decay: 0.5,
+          drums: { kick: [0], snare: [], hat: [4] },
+          drumLevel: 0.7
+        },
+        {
+          // Song 4: house-style filter pluck, funky E minor groove (Em - A - Em - A - C - B7, then E)
+          name: 'ROLLERSKATE GROOVE',
+          bars: [
+            'E5 B5 G5 B5 E5 D6 B5 G5',
+            'A4 E5 A5 G5 E5 C#5 E5 G5',
+            'G5 B5 D6 B5 G5 E5 G5 B5',
+            'A5 G5 E5 C#5 A4 C#5 E5 A5',
+            'E5 G5 B5 C6 B5 G5 E5 G5',
+            'B4 D#5 F#5 A5 F#5 D#5 F#5 B5'
+          ],
+          ending: 'E5',
+          bass: 'E3 A3 E3 A3 C3 B3 E3',
+          timbre: 'pluck',
+          decay: 0.22,
+          drums: { kick: [0, 3, 4], snare: [2, 6], hat: [1, 3, 5, 7] },
+          drumLevel: 0.9
+        }
+      ].map((song) => ({
+        name: song.name,
+        notes: song.bars.join(' ').split(' ').concat(song.ending).map(noteFreq),
+        bass: song.bass.split(' ').map(noteFreq),
+        timbre: song.timbre,
+        decay: song.decay,
+        drums: song.drums,
+        drumLevel: song.drumLevel
+      }));
+
+      // --- 90s synth voices ---
+      // pulse25  : Game Boy / NES-style 25% pulse wave with a little "blip" slide
+      // supersaw : three detuned saws (Eurodance / trance lead)
+      // epiano   : FM electric piano (DX7-style slow jam)
+      // pluck    : sawtooth through a snapping low-pass filter (house / funk)
+      // Every voice is scaled to a similar loudness.
+      const pulseWaves = {};
+      let noiseBuffer = null;
+      let tapLead = null;
+      let tapBass = null;
+
+      // Pulse wave with the given duty cycle (0.5 = square), built from its harmonics
+      function getPulseWave(ctx, duty) {
+        if (!pulseWaves[duty]) {
+          const N = 48;
+          const real = new Float32Array(N + 1);
+          const imag = new Float32Array(N + 1);
+          for (let n = 1; n <= N; n++) {
+            real[n] = (2 / (n * Math.PI)) * Math.sin(2 * Math.PI * n * duty);
+            imag[n] = (2 / (n * Math.PI)) * (1 - Math.cos(2 * Math.PI * n * duty));
+          }
+          pulseWaves[duty] = ctx.createPeriodicWave(real, imag);
+        }
+        return pulseWaves[duty];
+      }
+
+      function getNoiseBuffer(ctx) {
+        if (!noiseBuffer) {
+          noiseBuffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.3), ctx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        }
+        return noiseBuffer;
+      }
+
+      // Lead note. Returns { oscs, kill } so the next note can fade this one out.
+      function playLead(ctx, kind, freq, now, decay) {
+        const kill = ctx.createGain();
+        kill.connect(ctx.destination);
+        const env = ctx.createGain();
+        env.connect(kill);
+        const oscs = [];
+        let level = 0.07;
+
+        if (kind === 'pulse25') {
+          const o = ctx.createOscillator();
+          o.setPeriodicWave(getPulseWave(ctx, 0.25));
+          o.frequency.setValueAtTime(freq * 0.94, now);
+          o.frequency.exponentialRampToValueAtTime(freq, now + 0.025);
+          o.connect(env);
+          oscs.push(o);
+          level = 0.12;
+        } else if (kind === 'supersaw') {
+          [-14, 0, 14].forEach((cents) => {
+            const o = ctx.createOscillator();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(freq, now);
+            o.detune.value = cents;
+            o.connect(env);
+            oscs.push(o);
+          });
+          level = 0.07;
+        } else if (kind === 'epiano') {
+          const carrier = ctx.createOscillator();
+          const mod = ctx.createOscillator();
+          const modGain = ctx.createGain();
+          carrier.type = 'sine';
+          mod.type = 'sine';
+          carrier.frequency.setValueAtTime(freq, now);
+          mod.frequency.setValueAtTime(freq, now);
+          modGain.gain.setValueAtTime(freq * 2.2, now);
+          modGain.gain.exponentialRampToValueAtTime(freq * 0.05, now + decay * 0.6);
+          mod.connect(modGain);
+          modGain.connect(carrier.frequency);
+          carrier.connect(env);
+          oscs.push(carrier, mod);
+          level = 0.1;
+        } else { // 'pluck'
+          const o = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(freq, now);
+          filter.type = 'lowpass';
+          filter.Q.value = 5;
+          filter.frequency.setValueAtTime(Math.min(freq * 9, 9000), now);
+          filter.frequency.exponentialRampToValueAtTime(freq * 1.4, now + decay);
+          o.connect(filter);
+          filter.connect(env);
+          oscs.push(o);
+          level = 0.13;
+        }
+
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(level, now + 0.004);
+        env.gain.exponentialRampToValueAtTime(0.001, now + decay);
+        oscs.forEach((o) => { o.start(now); o.stop(now + decay + 0.02); });
+        return { oscs, kill };
+      }
+
+      // Soft triangle bass
+      function playBass(ctx, freq, now) {
+        const o = ctx.createOscillator();
+        const env = ctx.createGain();
+        const kill = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq, now);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(0.06, now + 0.006);
+        env.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        o.connect(env);
+        env.connect(kill);
+        kill.connect(ctx.destination);
+        o.start(now);
+        o.stop(now + 0.34);
+        return { oscs: [o], kill };
+      }
+
+      // Fade a voice out smoothly when the next note takes over (keeps volume even)
+      function stealVoice(voice, now) {
+        if (!voice) return;
+        try {
+          voice.kill.gain.setTargetAtTime(0, now, 0.012);
+          voice.oscs.forEach((o) => o.stop(now + 0.08));
+        } catch (err) {
+          // Already stopped
+        }
+      }
+
+      // Drum machine: kick, snare, hi-hat and crash (kept quiet so they sit under the melody)
+      const NOISE_HITS = {
+        snare: { freq: 1400, peak: 0.08, len: 0.13 },
+        hat: { freq: 7000, peak: 0.035, len: 0.04 },
+        crash: { freq: 4500, peak: 0.05, len: 0.45 }
+      };
+
+      function playDrum(ctx, kind, now, mul) {
+        if (kind === 'kick') {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(160, now);
+          o.frequency.exponentialRampToValueAtTime(45, now + 0.12);
+          g.gain.setValueAtTime(0.14 * mul, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(now);
+          o.stop(now + 0.17);
+          return;
+        }
+        const hit = NOISE_HITS[kind];
+        if (!hit) return;
+        const src = ctx.createBufferSource();
+        const filter = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        src.buffer = getNoiseBuffer(ctx);
+        filter.type = 'highpass';
+        filter.frequency.value = hit.freq;
+        g.gain.setValueAtTime(hit.peak * mul, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + hit.len);
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(ctx.destination);
+        src.start(now);
+        src.stop(now + hit.len + 0.02);
+        if (kind === 'snare') { // a little tone under the noise for body
+          const o = ctx.createOscillator();
+          const og = ctx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(190, now);
+          og.gain.setValueAtTime(0.05 * mul, now);
+          og.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          o.connect(og);
+          og.connect(ctx.destination);
+          o.start(now);
+          o.stop(now + 0.1);
+        }
+      }
+
+      function playRetroSound(isRankUp = false) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        try {
+          const now = ctx.currentTime;
+
+          if (isRankUp) {
+            // 90s Arcade Level-Up Arpeggio (C5 - E5 - G5 - C6)
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+
+              gain.gain.setValueAtTime(0.08, now + idx * 0.065);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.18);
+
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + idx * 0.065);
+              osc.stop(now + idx * 0.065 + 0.19);
+            });
+            return;
+          }
+
+          // Work out which song, and where in it, this press lands
+          const perSong = TAP_SONG_REPEATS * SONG_TAPS;
+          const pos = soundStep % (TAP_SONGS.length * perSong);
+          const song = TAP_SONGS[Math.floor(pos / perSong)];
+          const step = (pos % perSong) % SONG_TAPS;
+
+          // Drum fill after the last note: 3 hits, one per tap, leading into the next song
+          if (step >= MELODY_NOTES) {
+            const fill = step - MELODY_NOTES;
+            const mul = Math.max(song.drumLevel, 0.9);
+            if (fill === 0) {
+              playDrum(ctx, 'snare', now, mul * 0.85);
+            } else if (fill === 1) {
+              playDrum(ctx, 'snare', now, mul);
+            } else {
+              playDrum(ctx, 'kick', now, mul * 1.15);
+              playDrum(ctx, 'snare', now, mul * 1.15);
+              playDrum(ctx, 'crash', now, mul);
+            }
+            return;
+          }
+
+          const bar = Math.floor(step / 8);
+          const inBar = step % 8;
+          const isClosingNote = step === MELODY_NOTES - 1;
+
+          // Lead note (the previous one is faded out first). The closing note rings longer.
+          stealVoice(tapLead, now);
+          tapLead = playLead(ctx, song.timbre, song.notes[step], now, isClosingNote ? song.decay * 2 : song.decay);
+
+          // Soft bass on beats 1 and 3 of every bar (and under the closing note)
+          if (inBar === 0 || inBar === 4) {
+            stealVoice(tapBass, now);
+            tapBass = playBass(ctx, song.bass[Math.min(bar, song.bass.length - 1)], now);
+          }
+
+          // Drums follow the song's pattern
+          const kit = song.drums;
+          if (kit.kick.includes(inBar)) playDrum(ctx, 'kick', now, song.drumLevel);
+          if (kit.snare.includes(inBar)) playDrum(ctx, 'snare', now, song.drumLevel);
+          if (kit.hat.includes(inBar)) playDrum(ctx, 'hat', now, song.drumLevel);
+        } catch (err) {
+          // Ignore audio errors on restricted devices
+        }
+      }
+
+      function playMilestoneSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          // Rising arcade fanfare
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
+          notes.forEach((freq, i) => {
+            const t = now + i * 0.075;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.09, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.23);
+          });
+          // Held shimmer chord at the end
+          const tEnd = now + notes.length * 0.075;
+          [1046.5, 1318.51, 1567.98].forEach((freq) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, tEnd);
+            gain.gain.setValueAtTime(0.07, tEnd);
+            gain.gain.exponentialRampToValueAtTime(0.001, tEnd + 0.8);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(tEnd);
+            osc.stop(tEnd + 0.85);
+          });
+        } catch (err) {
+          // Ignore audio errors on restricted devices
+        }
+      }
+
+      // --- 5. DOM References ---
+      const nostalgiaBtn = document.getElementById('nostalgiaBtn');
+      const counterDisplay = document.getElementById('counterDisplay');
+      const latestMemoryText = document.getElementById('latestMemoryText');
+      const latestMemoryBadge = document.getElementById('latestMemoryBadge');
+      const handleInput = document.getElementById('handleInput');
+      const randomizeHandleBtn = document.getElementById('randomizeHandleBtn');
+      const userRankBadge = document.getElementById('userRankBadge');
+      const rankUpContainer = document.getElementById('rankUpContainer');
+      const leaderboardList = document.getElementById('leaderboardList');
+      const resetProgressBtn = document.getElementById('resetProgressBtn');
+      const resetModal = document.getElementById('resetModal');
+      const cancelResetBtn = document.getElementById('cancelResetBtn');
+      const confirmResetBtn = document.getElementById('confirmResetBtn');
+
+      // --- 6. Floating Nostalgia Micro-Toast Particle Spawner ---
+      const PARTICLE_THEMES = [
+        'border-teal90 text-teal90 shadow-[0_0_20px_rgba(0,245,212,0.35)]',
+        'border-magenta90 text-pink-200 shadow-[0_0_20px_rgba(255,42,133,0.35)]',
+        'border-yellow90 text-yellow90 shadow-[0_0_20px_rgba(254,228,64,0.35)]',
+        'border-purple90 text-purple-200 shadow-[0_0_20px_rgba(155,93,229,0.35)]'
+      ];
+
+      function getRandomMemory() {
+        let idx = Math.floor(Math.random() * NOSTALGIA_MEMORIES.length);
+        if (idx === lastMemoryIndex && NOSTALGIA_MEMORIES.length > 1) {
+          idx = (idx + 1) % NOSTALGIA_MEMORIES.length;
+        }
+        lastMemoryIndex = idx;
+        return NOSTALGIA_MEMORIES[idx];
+      }
+
+      function spawnNostalgiaParticle(memory, originX, originY) {
+        const MARGIN = 8;      // min gap from screen edges
+        const RISE = 125;      // matches the -125px in the keyframes
+        const MAX_DRIFT = 140; // total horizontal drift range (±70px)
+
+        const el = document.createElement('div');
+        const theme = PARTICLE_THEMES[Math.floor(Math.random() * PARTICLE_THEMES.length)];
+        const rotStart = (Math.random() - 0.5) * 12;
+        const rotMid = (Math.random() - 0.5) * 10;
+        const rotEnd = (Math.random() - 0.5) * 16;
+
+        el.className = `nostalgia-particle px-3.5 py-1.5 rounded-full bg-slate90/95 border-2 ${theme} font-mono text-xs sm:text-sm font-bold whitespace-nowrap backdrop-blur-md flex items-center gap-1.5`;
+        el.innerHTML = `<span>${memory.emoji}</span><span>${memory.text}</span>`;
+        document.body.appendChild(el);
+
+        // Measure (offsetWidth/Height ignore the animation's scale transform)
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        const vw = document.documentElement.clientWidth;
+        const vh = window.innerHeight;
+
+        // Horizontal: keep the particle's center far enough from each edge,
+        // for both its start position and its drifted end position
+        const minX = w / 2 + MARGIN;
+        const maxX = vw - w / 2 - MARGIN;
+        let x, driftX;
+        if (maxX <= minX) {
+          x = vw / 2; // wider than the screen: center it, no drift
+          driftX = 0;
+        } else {
+          x = Math.min(Math.max(originX, minX), maxX);
+          const rawDrift = (Math.random() - 0.5) * MAX_DRIFT;
+          driftX = Math.min(Math.max(x + rawDrift, minX), maxX) - x;
+        }
+
+        // Vertical: leave room to rise 125px at the top, and fit at the bottom
+        const y = Math.min(Math.max(originY, RISE + MARGIN), vh - h - MARGIN);
+
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.setProperty('--drift-x', `${driftX}px`);
+        el.style.setProperty('--rot-start', `${rotStart}deg`);
+        el.style.setProperty('--rot-mid', `${rotMid}deg`);
+        el.style.setProperty('--rot-end', `${rotEnd}deg`);
+
+        // Clean up DOM node after animation finishes
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 1500);
+      }
+
+      // --- 6b. Milestone Celebration (rings + confetti + banner) ---
+      function animateAndRemove(el, frames, options) {
+        if (!el.animate) { el.remove(); return; }
+        const anim = el.animate(frames, options);
+        anim.onfinish = () => el.remove();
+      }
+
+      function clamp(v, min, max) {
+        return Math.min(Math.max(v, min), max);
+      }
+
+      function celebrateMilestone(count) {
+        const info = MILESTONES[count];
+        if (!info) return;
+
+        const vw = document.documentElement.clientWidth;
+        const vh = window.innerHeight;
+        const rect = counterDisplay.getBoundingClientRect();
+        const cx = clamp(rect.left + rect.width / 2, 20, vw - 20);
+        const cy = clamp(rect.top + rect.height / 2, 20, vh - 20);
+
+        // Expanding shockwave rings
+        for (let r = 0; r < info.rings; r++) {
+          const ring = document.createElement('div');
+          const color = r % 2 ? '#ff2a85' : '#fee440';
+          ring.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:9999px;border:3px solid ${color};pointer-events:none;z-index:60;opacity:0;`;
+          document.body.appendChild(ring);
+          animateAndRemove(ring, [
+            { transform: 'scale(0.3)', opacity: 0.9 },
+            { transform: 'scale(4.5)', opacity: 0 }
+          ], { duration: 900, delay: r * 180, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'forwards' });
+        }
+
+        // Confetti burst in the theme colors
+        for (let i = 0; i < info.confetti; i++) {
+          const piece = document.createElement('div');
+          const size = 6 + Math.random() * 8;
+          const shape = Math.random();
+          const radius = shape < 0.33 ? '9999px' : shape < 0.66 ? '2px' : '0';
+          const width = shape >= 0.66 ? size * 2 : size; // some pieces are streamers
+          const color = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+          piece.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${width}px;height:${size}px;margin:${-size / 2}px 0 0 ${-width / 2}px;background:${color};border-radius:${radius};pointer-events:none;z-index:60;opacity:0;`;
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 90 + Math.random() * 170;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist + 70; // a little gravity
+          const rot = (Math.random() - 0.5) * 900;
+          document.body.appendChild(piece);
+          animateAndRemove(piece, [
+            { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity: 1 },
+            { transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(0.5)`, opacity: 0 }
+          ], { duration: 800 + Math.random() * 700, easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)', fill: 'forwards' });
+        }
+
+        // Milestone banner (kept inside the viewport)
+        const banner = document.createElement('div');
+        banner.className = 'fixed pointer-events-none text-center px-5 py-2.5 rounded-2xl border-2 border-yellow90 bg-obsidian/95 whitespace-nowrap shadow-[0_0_40px_rgba(254,228,64,0.45)]';
+        banner.style.zIndex = '60';
+        banner.style.opacity = '0';
+        banner.innerHTML = `
+          <div class="font-mono text-[10px] sm:text-xs font-bold tracking-[0.3em] text-yellow90 uppercase">★ ${info.title} ★</div>
+          <div class="font-display text-2xl sm:text-4xl font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-teal90 via-yellow90 to-magenta90">${count.toLocaleString()} TAPS!</div>
+        `;
+        document.body.appendChild(banner);
+        const bw = banner.offsetWidth;
+        const bh = banner.offsetHeight;
+        const bx = bw + 16 >= vw ? vw / 2 : clamp(cx, bw / 2 + 8, vw - bw / 2 - 8);
+        const by = clamp(rect.top - bh / 2 - 10, bh / 2 + 8, vh - bh / 2 - 8);
+        banner.style.left = `${bx}px`;
+        banner.style.top = `${by}px`;
+        animateAndRemove(banner, [
+          { transform: 'translate(-50%, -50%) scale(0.3)', opacity: 0 },
+          { transform: 'translate(-50%, -50%) scale(1.15)', opacity: 1, offset: 0.15 },
+          { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0.25 },
+          { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0.8 },
+          { transform: 'translate(-50%, -80%) scale(0.95)', opacity: 0 }
+        ], { duration: 2400, easing: 'ease-out', fill: 'forwards' });
+      }
+
+      // --- 6c. Nostalgia Store ---
+      const storeSection = document.getElementById('storeSection');
+      const storeBody = document.getElementById('storeBody');
+      const storeTabs = document.getElementById('storeTabs');
+      const storeStats = document.getElementById('storeStats');
+      const nostalgiaBalance = document.getElementById('nostalgiaBalance');
+
+      const STICKER_TILTS = [-6, 4, -3, 6, -5, 3, -4, 5];
+      let activeTab = 'upgrades';
+      let lastPurchasedId = null;
+
+      function getLevel(id) { return state.owned[id] || 0; }
+      function getTapValue() { return 1 + getLevel('tapPower'); }
+      function getLuckChance() { return 0.05 * getLevel('luckyTap'); }
+      function getPassiveRate() { return getLevel('autoCollector'); }
+
+      // Returns the price of the next purchase, or null if owned / maxed
+      function getItemCost(id) {
+        const item = ITEM_BY_ID.get(id);
+        if (!item) return null;
+        if (item.kind === 'upgrade') {
+          const lv = getLevel(id);
+          if (lv >= item.max) return null;
+          return Math.round(item.baseCost * Math.pow(item.growth, lv));
+        }
+        return getLevel(id) > 0 ? null : item.cost;
+      }
+
+      // Nostalgias earned for one tap (Lucky Troll Doll can pay 5x)
+      function rollTapEarnings() {
+        const base = getTapValue();
+        const lucky = Math.random() < getLuckChance();
+        return { amount: lucky ? base * 5 : base, lucky };
+      }
+
+      function renderBalance() {
+        nostalgiaBalance.textContent = Math.floor(state.nostalgia).toLocaleString();
+      }
+
+      function renderStoreStats() {
+        const parts = [`+${getTapValue()} PER TAP`];
+        const luck = Math.round(getLuckChance() * 100);
+        if (luck > 0) parts.push(`${luck}% LUCKY 5X`);
+        const rate = getPassiveRate();
+        if (rate > 0) parts.push(`+${rate}/SEC AUTO`);
+        storeStats.textContent = parts.join(' // ');
+      }
+
+      // Enable/disable buy buttons in place (no re-render, so taps never disturb clicks)
+      function updateStoreAffordability() {
+        storeBody.querySelectorAll('[data-buy]').forEach((btn) => {
+          btn.disabled = state.nostalgia < Number(btn.dataset.cost);
+        });
+      }
+
+      function renderStoreTabs() {
+        const ownedStickers = STICKERS.filter((s) => getLevel(s.id) > 0).length;
+        const ownedVideos = MUSIC_VIDEOS.filter((v) => getLevel(v.id) > 0).length;
+        const tabs = [
+          { id: 'upgrades', label: '⚡ UPGRADES' },
+          { id: 'stickers', label: `🎨 STICKERS (${ownedStickers}/${STICKERS.length})` },
+          { id: 'videos',   label: `📺 VIDEOS (${ownedVideos}/${MUSIC_VIDEOS.length})` }
+        ];
+        storeTabs.innerHTML = tabs.map((tab) => {
+          const active = tab.id === activeTab;
+          const cls = active
+            ? 'bg-gradient-to-r from-teal90/25 to-purple90/25 border-teal90 text-teal90'
+            : 'bg-obsidian/60 border-white/10 text-slate-400 hover:text-white hover:border-white/25';
+          return `<button type="button" role="tab" aria-selected="${active}" data-tab="${tab.id}"
+            class="py-2.5 px-1 rounded-xl border font-mono text-[10px] sm:text-xs font-extrabold tracking-wider transition-colors ${cls}">${tab.label}</button>`;
+        }).join('');
+      }
+
+      function buyButton(id, name, cost) {
+        return `<button type="button" data-buy="${id}" data-cost="${cost}" aria-label="Buy ${escapeHtml(name)} for ${cost} nostalgias"
+          class="store-buy shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-teal90 to-blue90 text-obsidian font-mono text-xs font-extrabold hover:brightness-110 active:scale-95 transition-all">✦ ${cost.toLocaleString()}</button>`;
+      }
+
+      function statusPill(text) {
+        return `<span class="shrink-0 px-3 py-1.5 rounded-xl bg-white/10 font-mono text-[11px] font-extrabold tracking-wider text-teal90">${text}</span>`;
+      }
+
+      function renderUpgradeCard(u) {
+        const lv = getLevel(u.id);
+        const cost = getItemCost(u.id);
+        const flash = u.id === lastPurchasedId ? 'store-flash' : '';
+        const effectLine = cost === null
+          ? `${u.effect(lv)} (MAX)`
+          : `${u.effect(lv)} → ${u.effect(lv + 1)}`;
+        return `
+          <div class="flex items-center gap-3 p-3.5 rounded-2xl border bg-obsidian/55 border-white/10 ${flash}">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-xl">${u.icon}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-display text-sm sm:text-base font-extrabold text-white">${escapeHtml(u.name)}</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-white/10 font-mono text-[10px] tracking-wider text-slate-300">LV ${lv}/${u.max}</span>
+              </div>
+              <div class="font-mono text-[11px] text-slate-400 mt-0.5">${escapeHtml(u.desc)}</div>
+              <div class="font-mono text-[11px] text-teal90 mt-0.5">${escapeHtml(effectLine)}</div>
+            </div>
+            ${cost === null ? statusPill('MAXED') : buyButton(u.id, u.name, cost)}
+          </div>`;
+      }
+
+      function renderStickerCard(st, idx) {
+        const owned = getLevel(st.id) > 0;
+        const flash = st.id === lastPurchasedId ? 'store-flash' : '';
+        const tilt = STICKER_TILTS[idx % STICKER_TILTS.length];
+        const faceCls = owned
+          ? 'bg-white/15 border-white shadow-lg'
+          : 'bg-white/5 border-white/30';
+        const faceStyle = owned
+          ? `transform: rotate(${tilt}deg);`
+          : `transform: rotate(${tilt}deg); filter: grayscale(1); opacity: 0.45;`;
+        return `
+          <div class="flex flex-col items-center gap-2 p-3 rounded-2xl border text-center ${owned ? 'bg-white/5 border-white/30' : 'bg-obsidian/55 border-white/10'} ${flash}">
+            <div class="w-16 h-16 rounded-2xl border-4 flex items-center justify-center text-4xl ${faceCls}" style="${faceStyle}">${st.icon}</div>
+            <div class="font-mono text-[11px] font-bold text-white leading-tight">${escapeHtml(st.name)}</div>
+            ${owned ? statusPill('OWNED') : buyButton(st.id, st.name, st.cost)}
+          </div>`;
+      }
+
+      function renderVideoCard(v) {
+        const owned = getLevel(v.id) > 0;
+        const flash = v.id === lastPurchasedId ? 'store-flash' : '';
+        const action = owned
+          ? `<button type="button" data-watch="${v.id}" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-magenta90 to-purple90 text-white font-mono text-xs font-extrabold hover:brightness-110 active:scale-95 transition-all">▶ WATCH</button>`
+          : buyButton(v.id, `${v.artist} ${v.title}`, v.cost);
+        return `
+          <div class="flex items-center gap-3 p-3.5 rounded-2xl border bg-obsidian/55 border-white/10 ${flash}">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-xl">${owned ? '📺' : '🔒'}</div>
+            <div class="min-w-0 flex-1">
+              <div class="font-display text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(v.title)}</div>
+              <div class="font-mono text-[11px] text-slate-400 mt-0.5">${escapeHtml(v.artist)} // ${v.year}</div>
+            </div>
+            ${action}
+          </div>`;
+      }
+
+      function renderStoreBody() {
+        if (activeTab === 'stickers') {
+          storeBody.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${STICKERS.map(renderStickerCard).join('')}</div>`;
+        } else if (activeTab === 'videos') {
+          const unlockedCount = getUnlockedVideos().length;
+          storeBody.innerHTML = `
+            <div class="flex items-center justify-between gap-3 mb-3 p-3 rounded-2xl border border-white/10 bg-obsidian/55">
+              <div class="font-mono text-[11px] text-slate-400">${unlockedCount}/${MUSIC_VIDEOS.length} CHANNELS UNLOCKED</div>
+              <button type="button" data-open-tv class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-teal90 to-blue90 text-obsidian font-mono text-xs font-extrabold hover:brightness-110 active:scale-95 transition-all">📺 TURN ON TV</button>
+            </div>
+            <div class="space-y-2.5">${MUSIC_VIDEOS.map(renderVideoCard).join('')}</div>`;
+        } else {
+          storeBody.innerHTML = `<div class="space-y-2.5">${STORE_UPGRADES.map(renderUpgradeCard).join('')}</div>`;
+        }
+        lastPurchasedId = null; // the purchase flash only plays on the render right after buying
+        updateStoreAffordability();
+      }
+
+      function playPurchaseSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          [[1174.66, 0], [1567.98, 0.08], [2093.0, 0.16]].forEach(([freq, offset]) => {
+            const t = now + offset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.07, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.21);
+          });
+        } catch (err) {
+          // Ignore audio errors on restricted devices
+        }
+      }
+
+      function buyItem(id) {
+        const item = ITEM_BY_ID.get(id);
+        if (!item) return;
+        const cost = getItemCost(id);
+        if (cost === null || state.nostalgia < cost) return;
+
+        state.nostalgia -= cost;
+        state.owned[id] = getLevel(id) + 1;
+        lastPurchasedId = id;
+        saveState();
+        renderBalance();
+        renderStoreStats();
+        renderStoreTabs();
+        renderStoreBody();
+        playPurchaseSound();
+      }
+
+      // Floating "+N" feedback at the tap point
+      function spawnGainPopup(amount, lucky, originX, originY) {
+        const el = document.createElement('div');
+        el.className = `fixed pointer-events-none font-mono font-extrabold whitespace-nowrap ${lucky ? 'text-yellow90 text-base sm:text-lg' : 'text-teal90 text-sm'}`;
+        el.style.zIndex = '60';
+        el.style.opacity = '0';
+        el.style.textShadow = lucky ? '0 0 14px rgba(254, 228, 64, 0.8)' : '0 0 10px rgba(0, 245, 212, 0.6)';
+        el.textContent = lucky ? `LUCKY! +${amount.toLocaleString()} ✦` : `+${amount.toLocaleString()} ✦`;
+        document.body.appendChild(el);
+
+        const vw = document.documentElement.clientWidth;
+        const vh = window.innerHeight;
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        el.style.left = `${clamp(originX, w / 2 + 8, Math.max(w / 2 + 8, vw - w / 2 - 8))}px`;
+        el.style.top = `${clamp(originY, 48, Math.max(48, vh - h - 8))}px`;
+
+        animateAndRemove(el, [
+          { transform: 'translate(-50%, 0px) scale(0.8)', opacity: 0 },
+          { transform: 'translate(-50%, -14px) scale(1.1)', opacity: 1, offset: 0.2 },
+          { transform: 'translate(-50%, -26px) scale(1)', opacity: 1, offset: 0.6 },
+          { transform: 'translate(-50%, -44px) scale(0.95)', opacity: 0 }
+        ], { duration: 1000, easing: 'ease-out', fill: 'forwards' });
+      }
+
+      storeSection.addEventListener('click', (e) => {
+        const watchBtn = e.target.closest('[data-watch]');
+        if (watchBtn) { openTv(watchBtn.dataset.watch); return; }
+        if (e.target.closest('[data-open-tv]')) { openTv(); return; }
+        const tabBtn = e.target.closest('[data-tab]');
+        if (tabBtn) {
+          if (['upgrades', 'stickers', 'videos'].includes(tabBtn.dataset.tab)) {
+            activeTab = tabBtn.dataset.tab;
+            renderStoreTabs();
+            renderStoreBody();
+          }
+          return;
+        }
+        const buyBtn = e.target.closest('[data-buy]');
+        if (buyBtn && !buyBtn.disabled) buyItem(buyBtn.dataset.buy);
+      });
+
+      // Milestone you passed going from prev to next (null if none)
+      function getCrossedMilestone(prev, next) {
+        let hit = null;
+        Object.keys(MILESTONES).forEach((key) => {
+          const m = Number(key);
+          if (prev < m && next >= m && (hit === null || m > hit)) hit = m;
+        });
+        return hit;
+      }
+
+      // Counter swell + confetti + fanfare (used when a milestone comes from passive income)
+      function startCounterMilestone(m) {
+        clearTimeout(milestoneTimer);
+        counterDisplay.classList.remove('counter-pop', 'counter-milestone');
+        void counterDisplay.offsetWidth;
+        counterDisplay.classList.add('counter-milestone');
+        milestoneTimer = setTimeout(() => {
+          counterDisplay.classList.remove('counter-milestone');
+        }, 2400);
+        celebrateMilestone(m);
+        playMilestoneSound();
+      }
+
+      // Dial-Up Collector: passive income. It pays by elapsed time, so it still adds
+      // up correctly if the browser slows timers in a background tab. Like taps, it
+      // raises both your balance and your counter/leaderboard score.
+      let lastPassiveTick = Date.now();
+      setInterval(() => {
+        const now = Date.now();
+        const elapsed = Math.floor((now - lastPassiveTick) / 1000);
+        if (elapsed <= 0) return;
+        lastPassiveTick += elapsed * 1000;
+
+        const rate = getPassiveRate();
+        if (rate <= 0) return;
+        const amount = rate * Math.min(elapsed, 3600);
+
+        const prevTaps = state.taps;
+        state.taps += amount;
+        state.nostalgia += amount;
+        saveState();
+        renderBalance();
+        updateStoreAffordability();
+
+        counterDisplay.textContent = state.taps.toLocaleString();
+        const milestoneHit = getCrossedMilestone(prevTaps, state.taps);
+        const didRankUp = renderLeaderboard(true);
+        if (milestoneHit !== null) {
+          startCounterMilestone(milestoneHit);
+        } else if (didRankUp) {
+          playRetroSound(true);
+        }
+      }, 1000);
+
+      // --- 6d. Nostalgia TV (plays your unlocked music videos) ---
+      const tvModal = document.getElementById('tvModal');
+      const tvScreen = document.getElementById('tvScreen');
+      const tvStatic = document.getElementById('tvStatic');
+      const tvOsd = document.getElementById('tvOsd');
+      const tvMessage = document.getElementById('tvMessage');
+      const tvNow = document.getElementById('tvNow');
+      const tvChannels = document.getElementById('tvChannels');
+      const tvLockedHint = document.getElementById('tvLockedHint');
+
+      const TV_W = 192;
+      const TV_H = 108;
+      tvStatic.width = TV_W;
+      tvStatic.height = TV_H;
+      const tvCtx = tvStatic.getContext('2d');
+      const tvImage = tvCtx ? tvCtx.createImageData(TV_W, TV_H) : null;
+
+      let tvStaticOn = false;
+      let tvStaticRaf = null;
+      let tvLastFrame = 0;
+      let tvStaticTimer = null;
+      let tvToken = 0;
+      let tvErrored = false;
+      let currentChannelId = null;
+      let ytPlayer = null;
+      let ytReady = false;
+      let pendingYtId = null;
+      let ytApiPromise = null;
+
+      function getUnlockedVideos() {
+        return MUSIC_VIDEOS.filter((v) => getLevel(v.id) > 0);
+      }
+
+      function tvIsOpen() {
+        return !tvModal.classList.contains('hidden');
+      }
+
+      // Animated TV static (low-res noise scaled up, so it looks chunky and retro)
+      function drawStaticFrame(ts) {
+        if (!tvStaticOn) { tvStaticRaf = null; return; }
+        if (tvCtx && ts - tvLastFrame > 40) {
+          tvLastFrame = ts;
+          const d = tvImage.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const v = (Math.random() * 255) | 0;
+            d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 255;
+          }
+          tvCtx.putImageData(tvImage, 0, 0);
+        }
+        tvStaticRaf = requestAnimationFrame(drawStaticFrame);
+      }
+
+      function showStatic(osdText) {
+        tvStaticOn = true;
+        tvStatic.classList.remove('tv-static-hidden');
+        if (osdText) tvOsd.textContent = osdText;
+        tvOsd.classList.remove('hidden');
+        if (!tvStaticRaf) tvStaticRaf = requestAnimationFrame(drawStaticFrame);
+      }
+
+      function hideStatic() {
+        tvStatic.classList.add('tv-static-hidden');
+        tvOsd.classList.add('hidden');
+        setTimeout(() => {
+          if (tvStatic.classList.contains('tv-static-hidden')) tvStaticOn = false;
+        }, 400);
+      }
+
+      function showTvMessage(html) {
+        tvMessage.innerHTML = html;
+        tvMessage.classList.remove('hidden');
+        tvMessage.classList.add('flex');
+      }
+
+      function hideTvMessage() {
+        tvMessage.classList.add('hidden');
+        tvMessage.classList.remove('flex');
+        tvMessage.innerHTML = '';
+      }
+
+      function setTvNow(text) {
+        tvNow.textContent = text;
+      }
+
+      function channelNumber(id) {
+        const idx = getUnlockedVideos().findIndex((v) => v.id === id);
+        return String(idx + 1).padStart(2, '0');
+      }
+
+      function renderTvChannels() {
+        const list = getUnlockedVideos();
+        if (list.length === 0) {
+          tvChannels.innerHTML = `<div class="font-mono text-xs text-slate-400 p-3 rounded-xl border border-white/10 bg-obsidian/60">No channels yet. Unlock a music video in the store, then come back!</div>`;
+        } else {
+          tvChannels.innerHTML = list.map((v, i) => {
+            const active = v.id === currentChannelId;
+            const cls = active ? 'bg-teal90/15 border-teal90' : 'bg-obsidian/60 border-white/10 hover:border-white/30';
+            return `
+              <button type="button" data-channel="${v.id}" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl border text-left transition-colors ${cls}">
+                <span class="w-12 shrink-0 font-mono text-xs font-extrabold ${active ? 'text-teal90' : 'text-magenta90'}">CH ${String(i + 1).padStart(2, '0')}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block font-display text-sm font-extrabold text-white truncate">${escapeHtml(v.title)}</span>
+                  <span class="block font-mono text-[11px] text-slate-400 truncate">${escapeHtml(v.artist)} // ${v.year}</span>
+                </span>
+                ${active ? '<span class="shrink-0 font-mono text-[10px] font-bold text-teal90 animate-pulse">● ON AIR</span>' : ''}
+              </button>`;
+          }).join('');
+        }
+        const locked = MUSIC_VIDEOS.length - list.length;
+        tvLockedHint.textContent = locked > 0
+          ? `${locked} MORE CHANNEL${locked === 1 ? '' : 'S'} LOCKED // UNLOCK THEM IN THE STORE`
+          : 'ALL CHANNELS UNLOCKED';
+      }
+
+      // --- YouTube player (IFrame API, loaded the first time the TV is used) ---
+      function loadYouTubeApi() {
+        if (window.YT && window.YT.Player) return Promise.resolve();
+        if (ytApiPromise) return ytApiPromise;
+        ytApiPromise = new Promise((resolve, reject) => {
+          const previous = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => {
+            if (typeof previous === 'function') previous();
+            resolve();
+          };
+          const tag = document.createElement('script');
+          tag.src = 'https://www.youtube.com/iframe_api';
+          tag.onerror = () => { ytApiPromise = null; reject(new Error('YouTube API failed to load')); };
+          document.head.appendChild(tag);
+          setTimeout(() => {
+            if (!(window.YT && window.YT.Player)) { ytApiPromise = null; reject(new Error('YouTube API timed out')); }
+          }, 8000);
+        });
+        return ytApiPromise;
+      }
+
+      function startPlayer(v) {
+        if (ytPlayer && ytReady) {
+          ytPlayer.loadVideoById(v.ytId);
+          return;
+        }
+        pendingYtId = v.ytId;
+        if (ytPlayer) return; // created but not ready yet: onReady loads pendingYtId
+        ytPlayer = new window.YT.Player('tvPlayerHost', {
+          width: '100%',
+          height: '100%',
+          playerVars: { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 },
+          events: {
+            onReady: (e) => {
+              ytReady = true;
+              if (tvIsOpen() && pendingYtId) e.target.loadVideoById(pendingYtId);
+              pendingYtId = null;
+            },
+            onStateChange: (e) => {
+              if (e.data === 1) { // playing: cut from static to the video
+                clearTimeout(tvStaticTimer);
+                hideStatic();
+              } else if (e.data === 0) { // ended: next channel, or sign off
+                if (getUnlockedVideos().length > 1) tvStep(1);
+                else showStatic('END OF BROADCAST');
+              }
+            },
+            onError: () => {
+              showTvError(MUSIC_VIDEOS.find((x) => x.id === currentChannelId));
+            }
+          }
+        });
+      }
+
+      function showTvError(v) {
+        tvErrored = true;
+        clearTimeout(tvStaticTimer);
+        showStatic('NO SIGNAL');
+        if (v) {
+          const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(v.query)}`;
+          showTvMessage(`
+            <div class="px-4 py-3 rounded-xl border border-magenta90/60 bg-obsidian/90 text-center">
+              <div class="font-mono text-xs sm:text-sm font-extrabold text-magenta90 mb-2">THIS CHANNEL CAN'T PLAY HERE</div>
+              <a href="${url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-magenta90 to-purple90 text-white font-mono text-xs font-extrabold hover:brightness-110">▶ WATCH ON YOUTUBE</a>
+            </div>`);
+        }
+      }
+
+      function tvPlay(id) {
+        const v = MUSIC_VIDEOS.find((x) => x.id === id);
+        if (!v || getLevel(v.id) <= 0) return;
+        currentChannelId = id;
+        tvErrored = false;
+        const token = ++tvToken;
+        clearTimeout(tvStaticTimer);
+        hideTvMessage();
+        showStatic(`CH ${channelNumber(id)}`);
+        setTvNow(`CH ${channelNumber(id)} // ${v.title} - ${v.artist}`);
+        renderTvChannels();
+
+        loadYouTubeApi()
+          .then(() => { if (token === tvToken) startPlayer(v); })
+          .catch(() => { if (token === tvToken) showTvError(v); });
+
+        // If autoplay is blocked, drop the static so the player's play button is reachable
+        tvStaticTimer = setTimeout(() => {
+          if (token === tvToken && !tvErrored) hideStatic();
+        }, 7000);
+      }
+
+      function tvStep(dir) {
+        const list = getUnlockedVideos();
+        if (list.length === 0) return;
+        const idx = list.findIndex((v) => v.id === currentChannelId);
+        const next = list[(idx + dir + list.length) % list.length];
+        tvPlay(next.id);
+      }
+
+      function openTv(startId) {
+        tvModal.classList.remove('hidden');
+        tvModal.classList.add('flex');
+        tvScreen.classList.remove('tv-power-on');
+        void tvScreen.offsetWidth;
+        tvScreen.classList.add('tv-power-on');
+
+        const list = getUnlockedVideos();
+        renderTvChannels();
+        if (list.length === 0) {
+          currentChannelId = null;
+          setTvNow('NO SIGNAL');
+          showStatic('NO SIGNAL');
+          showTvMessage(`<div class="px-4 py-3 rounded-xl border border-white/20 bg-obsidian/90 text-center font-mono text-xs sm:text-sm font-bold text-slate-200">UNLOCK A MUSIC VIDEO IN THE STORE<br>TO GET YOUR FIRST CHANNEL</div>`);
+          return;
+        }
+        const pick = list.find((v) => v.id === startId) || list.find((v) => v.id === currentChannelId) || list[0];
+        tvPlay(pick.id);
+      }
+
+      function closeTv() {
+        tvToken += 1; // cancels any video that is still loading
+        clearTimeout(tvStaticTimer);
+        pendingYtId = null;
+        if (ytPlayer && ytReady) {
+          try { ytPlayer.stopVideo(); } catch (err) { /* ignore */ }
+        }
+        tvStaticOn = false;
+        tvModal.classList.add('hidden');
+        tvModal.classList.remove('flex');
+        hideTvMessage();
+      }
+
+      tvModal.addEventListener('click', (e) => {
+        if (e.target === tvModal || e.target.closest('#tvCloseBtn')) { closeTv(); return; }
+        if (e.target.closest('#tvPrevBtn')) { tvStep(-1); return; }
+        if (e.target.closest('#tvNextBtn')) { tvStep(1); return; }
+        const ch = e.target.closest('[data-channel]');
+        if (ch) tvPlay(ch.dataset.channel);
+      });
+
+      // --- 7. Dynamic Leaderboard Rendering & Sorting ---
+      function getSortedLeaderboard() {
+        const userEntry = {
+          id: 'current-user',
+          handle: state.handle || 'CyberSurfer96',
+          score: state.taps,
+          badge: 'YOU',
+          isUser: true
+        };
+
+        // Combine rivals and current user; on ties, user ranks ahead if taps > 0
+        const combined = [...RIVAL_PLAYERS.map(r => ({ ...r, isUser: false })), userEntry];
+        combined.sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          if (a.isUser && a.score > 0) return -1;
+          if (b.isUser && b.score > 0) return 1;
+          return 0;
+        });
+
+        return combined;
+      }
+
+      function showRankUpFeedback(newRank, overtakenHandle) {
+        rankUpContainer.innerHTML = '';
+        const toast = document.createElement('div');
+        toast.className = 'rank-up-toast inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-yellow90/20 border border-yellow90 text-yellow90 font-mono text-xs font-bold';
+        toast.innerHTML = `<span>⚡ RANK UP!</span><span>You passed <strong>${escapeHtml(overtakenHandle)}</strong> for #${newRank}!</span>`;
+        rankUpContainer.appendChild(toast);
+        setTimeout(() => {
+          if (toast.parentNode === rankUpContainer) rankUpContainer.removeChild(toast);
+        }, 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderLeaderboard(triggerRankCheck = false) {
+        const entries = getSortedLeaderboard();
+        const userIndex = entries.findIndex(item => item.isUser);
+        const currentRank = userIndex + 1;
+
+        userRankBadge.textContent = `#${currentRank}`;
+
+        // Detect if user just climbed the leaderboard
+        let rankedUp = false;
+        if (triggerRankCheck && previousRank !== null && currentRank < previousRank) {
+          rankedUp = true;
+          const overtaken = entries[userIndex + 1];
+          if (overtaken) {
+            showRankUpFeedback(currentRank, overtaken.handle);
+          }
+        }
+        previousRank = currentRank;
+
+        leaderboardList.innerHTML = entries
+          .map((entry, idx) => {
+            const rank = idx + 1;
+            let medal = `#${rank}`;
+            let rankColor = 'text-slate-400 bg-obsidian/60 border-white/10';
+
+            if (rank === 1) {
+              medal = '🥇';
+              rankColor = 'text-yellow90 bg-yellow90/15 border-yellow90/50';
+            } else if (rank === 2) {
+              medal = '🥈';
+              rankColor = 'text-slate-200 bg-white/10 border-white/30';
+            } else if (rank === 3) {
+              medal = '🥉';
+              rankColor = 'text-amber-400 bg-amber-500/15 border-amber-500/40';
+            }
+
+            const rowClasses = entry.isUser
+              ? 'bg-gradient-to-r from-teal90/20 via-purple90/20 to-magenta90/20 border-teal90 shadow-[0_0_24px_rgba(0,245,212,0.18)] scale-[1.01]'
+              : 'bg-obsidian/55 border-white/10 hover:border-white/20';
+
+            const nameColor = entry.isUser ? 'text-teal90' : 'text-white';
+            const badgeClasses = entry.isUser
+              ? 'bg-teal90 text-obsidian font-extrabold'
+              : 'bg-white/10 text-slate-300';
+
+            return `
+              <div
+                role="listitem"
+                class="flex items-center justify-between px-3.5 sm:px-4 py-3 rounded-2xl border transition-all duration-300 ${rowClasses}"
+              >
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-8 h-8 shrink-0 rounded-xl border flex items-center justify-center font-mono text-xs sm:text-sm font-extrabold ${rankColor}">
+                    ${medal}
+                  </span>
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-mono text-sm sm:text-base font-bold truncate ${nameColor}">
+                      ${escapeHtml(entry.handle)}
+                    </span>
+                    <span class="shrink-0 px-2 py-0.5 rounded-md font-mono text-[10px] tracking-wider uppercase ${badgeClasses}">
+                      ${escapeHtml(entry.badge)}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0 ml-3">
+                  <span class="font-display text-base sm:text-lg font-extrabold tabular-nums text-white">
+                    ${entry.score.toLocaleString()}
+                  </span>
+                  <span class="font-mono text-[11px] text-slate-400 hidden sm:inline">taps</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        return rankedUp;
+      }
+
+      // --- 8. Core Tap Action Handler ---
+      function handleNostalgiaTap(event) {
+        const gain = rollTapEarnings();
+        // Turbo Thumbs / Lucky Troll Doll apply to both taps (score) and nostalgia (currency)
+        const prevTaps = state.taps;
+        state.taps += gain.amount;
+        state.nostalgia += gain.amount;
+        saveState();
+        renderBalance();
+        updateStoreAffordability();
+
+        // Update counter (standard pop, or the big milestone celebration)
+        const milestoneHit = getCrossedMilestone(prevTaps, state.taps);
+        const isMilestone = milestoneHit !== null;
+        counterDisplay.textContent = state.taps.toLocaleString();
+        clearTimeout(milestoneTimer);
+        counterDisplay.classList.remove('counter-pop', 'counter-milestone');
+        void counterDisplay.offsetWidth; // Force reflow for re-triggering animation
+        if (isMilestone) {
+          counterDisplay.classList.add('counter-milestone');
+          milestoneTimer = setTimeout(() => {
+            counterDisplay.classList.remove('counter-milestone');
+          }, 2400);
+          celebrateMilestone(milestoneHit);
+        } else {
+          counterDisplay.classList.add('counter-pop');
+        }
+
+        // Pick & display random 90s core memory
+        const memory = getRandomMemory();
+        latestMemoryText.textContent = `${memory.emoji} ${memory.text}`;
+        latestMemoryBadge.classList.add('border-yellow90', 'scale-105');
+        setTimeout(() => {
+          latestMemoryBadge.classList.remove('border-yellow90', 'scale-105');
+        }, 180);
+
+        // Determine spawn coordinates (pointer click or button center for keyboard)
+        const rect = nostalgiaBtn.getBoundingClientRect();
+        let spawnX = rect.left + rect.width / 2;
+        let spawnY = rect.top + 10;
+
+        if (event && typeof event.clientX === 'number' && event.clientX > 0) {
+          spawnX = event.clientX;
+          spawnY = event.clientY - 12;
+        }
+
+        spawnNostalgiaParticle(memory, spawnX, spawnY);
+        spawnGainPopup(gain.amount, gain.lucky, spawnX, spawnY + 34);
+
+        // Re-sort leaderboard and check for rank-up
+        const didRankUp = renderLeaderboard(true);
+
+        // Play synthesized 90s sound effect (fanfare on milestones)
+        if (isMilestone) {
+          playMilestoneSound();
+        } else {
+          playRetroSound(didRankUp);
+        }
+        soundStep += 1; // advance the rhythm once per press, whatever the tap was worth
+      }
+
+      // --- 9. Event Listeners & Accessibility ---
+      // Taps register the instant a finger or mouse goes down (pointerdown) instead of
+      // waiting for a "click", which browsers can drop during fast or two-thumb tapping.
+      nostalgiaBtn.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return; // ignore right/middle mouse buttons
+        handleNostalgiaTap(e);
+      });
+      // Keyboard activation (Enter/Space on the focused button) has no pointer: detail is 0
+      nostalgiaBtn.addEventListener('click', (e) => {
+        if (e.detail === 0) handleNostalgiaTap(null);
+      });
+
+      // Global Spacebar shortcut when not typing in the handle input, on a button, or in the modal
+      window.addEventListener('keydown', (e) => {
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (tvIsOpen()) {
+          if (e.key === 'Escape') closeTv();
+          return;
+        }
+        const isModalOpen = !resetModal.classList.contains('hidden');
+        if (isModalOpen) {
+          if (e.key === 'Escape') closeResetModal();
+          return;
+        }
+        // Skip inputs and any focused button (buttons handle Space/Enter natively)
+        if (['INPUT', 'TEXTAREA', 'BUTTON'].includes(activeTag)) return;
+
+        if (e.code === 'Space' || e.key === ' ') {
+          e.preventDefault();
+          if (!e.repeat) {
+            nostalgiaBtn.classList.add('is-pressed');
+            handleNostalgiaTap(null);
+          }
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space' || e.key === ' ') {
+          nostalgiaBtn.classList.remove('is-pressed');
+        }
+      });
+
+      // Handle Input Editing
+      handleInput.value = state.handle;
+      handleInput.addEventListener('input', (e) => {
+        const cleaned = e.target.value.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 18);
+        if (e.target.value !== cleaned) e.target.value = cleaned; // Keep field in sync with what's saved
+        state.handle = cleaned || 'CyberSurfer96';
+        saveState();
+        renderLeaderboard(false);
+      });
+
+      handleInput.addEventListener('blur', () => {
+        if (!handleInput.value.trim()) {
+          handleInput.value = state.handle;
+        }
+      });
+
+      randomizeHandleBtn.addEventListener('click', () => {
+        const newHandle = generateRandomHandle();
+        state.handle = newHandle;
+        handleInput.value = newHandle;
+        saveState();
+        renderLeaderboard(false);
+        playRetroSound(false);
+      });
+
+      // Custom Reset Modal Handlers
+      function openResetModal() {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      }
+
+      function closeResetModal() {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      }
+
+      resetProgressBtn.addEventListener('click', openResetModal);
+      cancelResetBtn.addEventListener('click', closeResetModal);
+      resetModal.addEventListener('click', (e) => {
+        if (e.target === resetModal) closeResetModal();
+      });
+
+      confirmResetBtn.addEventListener('click', () => {
+        state.taps = 0;
+        state.nostalgia = 0;
+        state.owned = {};
+        previousRank = null;
+        saveState();
+        counterDisplay.textContent = '0';
+        latestMemoryText.textContent = 'Memory banks cleared... tap above!';
+        clearTimeout(milestoneTimer);
+        counterDisplay.classList.remove('counter-pop', 'counter-milestone');
+        rankUpContainer.innerHTML = '';
+        renderBalance();
+        renderStoreStats();
+        renderStoreTabs();
+        renderStoreBody();
+        renderLeaderboard(false);
+        closeResetModal();
+      });
+
+      // --- 10. Initial Hydration ---
+      counterDisplay.textContent = state.taps.toLocaleString();
+      renderBalance();
+      renderStoreStats();
+      renderStoreTabs();
+      renderStoreBody();
+      renderLeaderboard(false);
+    })();
+  </script>
+</body>
+</html>
